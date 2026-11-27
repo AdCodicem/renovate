@@ -8,7 +8,7 @@ module.exports = {
   onboarding: false,
   requireConfig: "required",
   repositoryCache: "enabled",
-  // Once the App exists, show its commits as the App (README, step 4):
-  // gitAuthor: "<app-slug>[bot] <<bot-user-id>+<app-slug>[bot]@users.noreply.github.com>",
-  // username: "<app-slug>[bot]",
+  // The App's bot identity, so commits show as adcodicem-renovate[bot].
+  gitAuthor: "adcodicem-renovate[bot] <362000053+adcodicem-renovate[bot]@users.noreply.github.com>",
+  username: "adcodicem-renovate[bot]",
 };
