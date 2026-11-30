@@ -1,9 +1,8 @@
 # renovate
 
-Runs [Renovate](https://docs.renovatebot.com/) hourly over every repository
-the `adcodicem-renovate` GitHub App is installed on. Each repository opts in with a
-`renovate.json` that extends
-[`AdCodicem/renovate-config`](https://github.com/AdCodicem/renovate-config);
+Runs [Renovate](https://docs.renovatebot.com/) hourly over every repository the
+`adcodicem-renovate` GitHub App is installed on. Each repository opts in with a
+`renovate.json` that extends [`AdCodicem/renovate-config`](https://github.com/AdCodicem/renovate-config);
 a repository without one is left alone.
 
 Private on purpose: Renovate's logs list the dependencies of every repository
@@ -19,6 +18,6 @@ it visits, private ones included.
 2. Install it on this repository and on every repository Renovate manages.
 3. Create the `renovate` environment here, limited to `main`, with the variable
    `RENOVATE_APP_CLIENT_ID` and the secret `RENOVATE_APP_PRIVATE_KEY`.
-4. `config.js` sets `gitAuthor` and `username` to the App's bot identity
-   (user ID from `https://api.github.com/users/adcodicem-renovate%5Bbot%5D`).
+4. Fill `config.js` (`gitAuthor` takes the App's bot user ID, from
+   `https://api.github.com/users/adcodicem-renovate%5Bbot%5D`).
 5. Dispatch the workflow with `log_level: debug` once and read its log.
