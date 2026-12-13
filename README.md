@@ -25,3 +25,8 @@ it visits, private ones included.
 `ci.yml` validates `config.js` and `renovate.json` with the Renovate version
 `renovate.yml` pins, and lints the workflows: Renovate merges an update of this
 repository only once these checks pass.
+
+Renovate's repository cache is kept between runs (`actions/cache`), so a run
+skips what has not changed: Actions minutes are counted on this private
+repository. Dispatch the workflow with `repo_cache: reset` to start from an
+empty cache, or `disabled` to run without one.

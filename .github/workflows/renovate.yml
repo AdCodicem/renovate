@@ -12,6 +12,11 @@ on:
         type: choice
         options: [info, debug]
         default: info
+      repo_cache:
+        description: Repository cache (reset starts from an empty one)
+        type: choice
+        options: [enabled, reset, disabled]
+        default: enabled
 
 permissions: {}
 
@@ -30,6 +35,12 @@ jobs:
     env:
       # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
       RENOVATE_VERSION: 45.32.1
+      # Renovate's repository cache, kept between runs: a run then skips what
+      # has not changed instead of extracting every repository again. Actions
+      # minutes are counted on this private repository (ADR 0003 of
+      # AdCodicem/infra), and a run took about ten minutes without it.
+      CACHE_DIR: /tmp/renovate/cache/renovate/repository
+      CACHE_MODE: ${{ inputs.repo_cache || 'enabled' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,6 +65,23 @@ jobs:
           permission-vulnerability-alerts: read
           permission-workflows: write
 
+      # Written by runs on main only (schedule, dispatch): a pull request's cache
+      # stays on its own branch and never reaches this job.
+      - name: Restore the repository cache
+        id: cache-restore
+        if: env.CACHE_MODE == 'enabled'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: renovate-cache-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            renovate-cache-
+
+      # Renovate reads the cache inside its container as user 12021.
+      - name: Hand the cache to Renovate's user
+        if: steps.cache-restore.outputs.cache-matched-key != ''
+        run: sudo chown -R 12021:0 /tmp/renovate/
+
       - uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
         with:
           configurationFile: config.js
@@ -61,3 +89,11 @@ jobs:
           renovate-version: ${{ env.RENOVATE_VERSION }}
         env:
           LOG_LEVEL: ${{ inputs.log_level || 'info' }}
+          RENOVATE_REPOSITORY_CACHE: ${{ env.CACHE_MODE }}
+
+      - name: Save the repository cache
+        if: env.CACHE_MODE != 'disabled'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: renovate-cache-${{ github.run_id }}-${{ github.run_attempt }}

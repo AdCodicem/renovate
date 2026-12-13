@@ -5,10 +5,13 @@ name: ci
 # `renovate/stability-days` status does not count. `validate` runs the
 # Renovate version the branch pins in renovate.yml, so an update to a Renovate
 # release that rejects config.js or renovate.json stays open for a person.
+#
+# Pull requests only: a merge to main is the squash of a pull request that ran
+# them. Both jobs run on `ubuntu-slim` (one vCPU, a third of the price):
+# Actions minutes are counted on this private repository (ADR 0003 of
+# AdCodicem/infra).
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
   workflow_dispatch:
 
@@ -21,7 +24,7 @@ concurrency:
 jobs:
   validate:
     name: validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
       contents: read
@@ -47,7 +50,7 @@ jobs:
 
   workflows:
     name: workflows
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
       contents: read
