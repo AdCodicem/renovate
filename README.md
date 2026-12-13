@@ -5,8 +5,18 @@ Runs [Renovate](https://docs.renovatebot.com/) hourly over every repository the
 `renovate.json` that extends [`AdCodicem/renovate-config`](https://github.com/AdCodicem/renovate-config);
 a repository without one is left alone.
 
-Private on purpose: Renovate's logs list the dependencies of every repository
-it visits, private ones included.
+Public, so that its runs cost no Actions minutes (ADR 0003 of
+`AdCodicem/infra`). Its logs are public too, and GitHub can neither hide nor
+encrypt them: Renovate logs at `warn`, so a run writes only what went wrong,
+never the list of the repositories it visits or of their branches, and the logs
+are kept one day. The full log, at debug level, is encrypted for the
+maintainer's [age](https://age-encryption.org) key and kept one day as the
+run's `renovate-log` artifact:
+
+```bash
+gh run download <run id> --repo AdCodicem/renovate --name renovate-log
+age --decrypt --identity <private key file> renovate.log.age > renovate.log
+```
 
 ## Setup
 
@@ -20,7 +30,10 @@ it visits, private ones included.
    `RENOVATE_APP_CLIENT_ID` and the secret `RENOVATE_APP_PRIVATE_KEY`.
 4. Fill `config.js` (`gitAuthor` takes the App's bot user ID, from
    `https://api.github.com/users/adcodicem-renovate%5Bbot%5D`).
-5. Dispatch the workflow with `log_level: debug` once and read its log.
+5. Create an age key pair (`age-keygen -o renovate-log.key`, kept off this
+   repository) and set its public key, `age1…`, as the repository variable
+   `RENOVATE_LOG_RECIPIENT`.
+6. Dispatch the workflow once and read its log, then the decrypted artifact.
 
 `ci.yml` validates `config.js` and `renovate.json` with the Renovate version
 `renovate.yml` pins, and lints the workflows: Renovate merges an update of this
