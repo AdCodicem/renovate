@@ -8,10 +8,11 @@ a repository without one is left alone.
 Public, so that its runs cost no Actions minutes (ADR 0003 of
 `AdCodicem/infra`). Its logs are public too, and GitHub can neither hide nor
 encrypt them: Renovate logs at `warn`, so a run writes only what went wrong,
-never the list of the repositories it visits or of their branches, and the logs
-are kept one day. The full log, at debug level, is encrypted for the
-maintainer's [age](https://age-encryption.org) key and kept one day as the
-run's `renovate-log` artifact:
+never the list of the repositories it visits or of their branches, and the
+workflow's `prune-logs` job deletes them after one day. The full log, at debug
+level, is encrypted for the maintainer's [age](https://age-encryption.org) key
+and kept seven days as the run's `renovate-log` artifact, so that the Monday
+run of the private repositories can still be read at the end of the week:
 
 ```bash
 gh run download <run id> --repo AdCodicem/renovate --name renovate-log
@@ -42,7 +43,8 @@ cache holds what it extracted from the private repositories.
    `age-keygen -pq=false -o renovate-log.key` (age then warns at every
    decryption that the key is not post-quantum; the result is the same).
 6. Set the repository's Actions settings that its visibility calls for: logs
-   and artifacts kept one day; approval required for workflows from every
+   and artifacts kept seven days (the most the artifact needs; `prune-logs`
+   shortens the public logs to one); approval required for workflows from every
    outside contributor's fork; secret scanning and push protection on.
 7. Dispatch the workflow once and read its public log, then download and
    decrypt its artifact.
