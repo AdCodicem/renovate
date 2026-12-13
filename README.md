@@ -15,8 +15,12 @@ run's `renovate-log` artifact:
 
 ```bash
 gh run download <run id> --repo AdCodicem/renovate --name renovate-log
-age --decrypt --identity <private key file> renovate.log.age > renovate.log
+age --decrypt --identity <private key file> --output renovate.log renovate.log.age
 ```
+
+It keeps no cache between runs: pull requests from forks of a public
+repository can restore the default branch's caches, and Renovate's repository
+cache holds what it extracted from the private repositories.
 
 ## Setup
 
@@ -30,10 +34,18 @@ age --decrypt --identity <private key file> renovate.log.age > renovate.log
    `RENOVATE_APP_CLIENT_ID` and the secret `RENOVATE_APP_PRIVATE_KEY`.
 4. Fill `config.js` (`gitAuthor` takes the App's bot user ID, from
    `https://api.github.com/users/adcodicem-renovate%5Bbot%5D`).
-5. Create an age key pair (`age-keygen -o renovate-log.key`, kept off this
-   repository) and set its public key, `age1…`, as the repository variable
-   `RENOVATE_LOG_RECIPIENT`.
-6. Dispatch the workflow once and read its log, then the decrypted artifact.
+5. Create an age key pair, kept off every repository, and set its public key
+   as the repository variable `RENOVATE_LOG_RECIPIENT`. It must be a classic
+   key (`age1…`, not `age1pq1…`): the workflow installs Ubuntu's age (1.2.1 on
+   `ubuntu-latest`), which cannot encrypt to a post-quantum key, the default of
+   `age-keygen` from 1.4. With age 1.4 or later:
+   `age-keygen -pq=false -o renovate-log.key` (age then warns at every
+   decryption that the key is not post-quantum; the result is the same).
+6. Set the repository's Actions settings that its visibility calls for: logs
+   and artifacts kept one day; approval required for workflows from every
+   outside contributor's fork; secret scanning and push protection on.
+7. Dispatch the workflow once and read its public log, then download and
+   decrypt its artifact.
 
 `ci.yml` validates `config.js` and `renovate.json` with the Renovate version
 `renovate.yml` pins, and lints the workflows: Renovate merges an update of this
